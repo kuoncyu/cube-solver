@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
 <!-- 版本規則：製作日期 YYYYMMDD ＋ 英文序號，當天第一版是 a，之後 b、c…（z 之後接 aa）。
      每次發布只需改下面這一行，畫面上的版本號會自動跟著換。 -->
-<meta name="app-version" content="20261230c"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>魔術方塊解題器 20261230c</title>
+<meta name="app-version" content="20261230d"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>魔術方塊解題器 20261230d</title>
 <style>
 :root{color-scheme:light dark;--bg:#eceff3;--panel:#fff;--stage:#dde3ea;--fg:#17202b;--mute:#5c6876;--line:#d3d9e0;--accent:#5b4bdb;--accent-ink:#fff;
 --ok:#127a43;--okbg:#def5e8;--warn:#9a2a1f;--warnbg:#fde5e2;--todo:#4a5563;--todobg:#e6eaef;--r:14px}
@@ -128,12 +128,12 @@ addEventListener('storage',e=>{if(e.key===KEY&&newer(e.newValue,VER))update().th
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
 addEventListener('DOMContentLoaded',check)})();
 </script>
-<div id="splash"><div class="logo"></div><h2>魔術方塊解題器</h2><p>設計製作：郭柏宏</p><p>版本號：<span class="ver">20261230c</span></p><button type="button">點一下開始</button></div>
+<div id="splash"><div class="logo"></div><h2>魔術方塊解題器</h2><p>設計製作：郭柏宏</p><p>版本號：<span class="ver">20261230d</span></p><button type="button">點一下開始</button></div>
 <button id="cfgbtn" type="button" aria-label="設定" title="設定">⚙</button>
 <dialog id="cfg"><h3>設定</h3>
 <fieldset><legend>背景音樂</legend><label><input type="checkbox" id="bgmOn"> 開啟</label><label>音量 <input type="range" id="bgmVol" min="0" max="100"></label><small id="bgmMsg"></small></fieldset>
 <fieldset><legend>轉動音效</legend><label><input type="checkbox" id="sfxOn"> 開啟</label><label>音量 <input type="range" id="sfxVol" min="0" max="100"></label></fieldset>
-<p><small>設計製作：郭柏宏　版本號：<span class="ver">20261230c</span></small></p><button type="button" id="cfgok">完成</button></dialog>
+<p><small>設計製作：郭柏宏　版本號：<span class="ver">20261230d</span></small></p><button type="button" id="cfgok">完成</button></dialog>
 <audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
 <script>
 (()=>{const $=id=>document.getElementById(id),conf={bgmOn:true,bgmVol:40,sfxOn:true,sfxVol:60};
@@ -4952,7 +4952,7 @@ const COL=['#ffffff','#ffd500','#009e60','#0051ba','#c41e3a','#ff5800'],CUBE=/^(
 let name='';document.getElementById('tiles').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)name=t.querySelector('b').textContent},true);
 function moves(text){const t=text.replace(/’/g,"'").replace(/\(([^()]*)\)\s*×\s*(\d+)/g,(_,a,k)=>Array(+k).fill(a).join(' ')).replace(/[()]/g,'').trim().split(/\s+/);
 return t.length>2&&t.every(x=>/^[234]?[RULDFBx]w?2?'?$/.test(x))?t:null}
-function draw(cv,n,st,m,u,C){const tris=[],a=-.6,b=.5,view=v=>{const x=v[0]*Math.cos(a)+v[2]*Math.sin(a),z=v[2]*Math.cos(a)-v[0]*Math.sin(a);return[x,v[1]*Math.cos(b)-z*Math.sin(b),v[1]*Math.sin(b)+z*Math.cos(b)]};
+function draw(cv,n,st,m,u,C,V){const tris=[],[a,b]=V||[-.6,.5],view=v=>{const x=v[0]*Math.cos(a)+v[2]*Math.sin(a),z=v[2]*Math.cos(a)-v[0]*Math.sin(a);return[x,v[1]*Math.cos(b)-z*Math.sin(b),v[1]*Math.sin(b)+z*Math.cos(b)]};
 for(const t of st){const i=t.n.findIndex(v=>v),j=(i+1)%3,k=(i+2)%3,on=m&&m.hit(t.p,n),turnv=v=>{if(!on)return view(v);const c=Math.cos(m.q*Math.PI/2*u),z=Math.sin(m.q*Math.PI/2*u),x=(m.i+1)%3,y=(m.i+2)%3,r=v.slice();r[x]=v[x]*c-v[y]*z;r[y]=v[x]*z+v[y]*c;return view(r)};
 const pts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([p,q])=>{const v=t.p.map((w,d)=>w+t.n[d]);v[j]+=p;v[k]+=q;return v});
 solid(tris,pts,t.off?'#9aa0a6':C[t.f],0,turnv,v=>v.map((w,d)=>w-2*t.n[d]));
@@ -4974,7 +4974,13 @@ for(const f of c.faces)if(f.col){const t=sum[f.col]??=[0,0,0];const[a,b,d]=f.pts
 const l=Math.hypot(...m)||1,out=m.reduce((t,v,i)=>t+v*a[i],0)<0?-1:1;m.forEach((v,i)=>t[i]+=out*v/l)}
 const lit=col=>{const t=world(sum[col]),l=Math.hypot(...t);return st.some(z=>''+z.p===''+c.p&&!z.off&&z.n.reduce((a,v,i)=>a+v*t[i]/l,0)>.5)};
 const on={};for(const col in sum)on[col]=lit(col);return{...c,faces:c.faces.map(f=>f.col&&!on[f.col]?{...f,col:'#9aa0a6'}:f)}})};
-const paint=(m,u)=>P?MOD.draw(cv,P,ps,-34.4,28.6,m&&{m,ang:m.q*Math.PI/2*u}):draw(cv,n,st,m,u,C);
+// 示範圖可拖曳旋轉
+const V=[-.6,.5];let pm=null,pu=0,drag=null;
+const paint=(m,u)=>{pm=m;pu=u;P?MOD.draw(cv,P,ps,V[0]*180/Math.PI,V[1]*180/Math.PI,m&&{m,ang:m.q*Math.PI/2*u}):draw(cv,n,st,m,u,C,V)};
+cv.style.touchAction='none';cv.style.cursor='grab';cv.title='拖曳旋轉';
+cv.onpointerdown=e=>{drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag)return;V[0]+=(e.clientX-drag[0])*.012;V[1]=Math.max(-1.5,Math.min(1.5,V[1]+(e.clientY-drag[1])*.012));drag=[e.clientX,e.clientY];paint(pm,pu)};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
 const reset=()=>{run++;on=false;k=0;st=before();if(P)ps=cylStart();paint(null,0);label()};
 const step=id=>{if(id!==run)return;if(!on||k>=ms.length||!cv.offsetParent){on=false;label();return}label();SFX();const m=ms[k],dur=ANIM(),rest=REST();let t0;
 const f=now=>{if(id!==run)return;t0??=now;const u=Math.max(0,Math.min(1,(now-t0)/dur));paint(m,u);if(u<1)return requestAnimationFrame(f);
@@ -5003,7 +5009,10 @@ const el=document.getElementById(id);if(el)watch(el);else if(id==='gcheck')new M
 <style>.mine{border:2px solid var(--accent);border-radius:10px;padding:10px;margin-bottom:12px}.mine section{border-top:1px solid var(--line);padding:8px 0}.mine code{display:block;margin:4px 0;white-space:normal;word-break:break-word}.mine button{padding:8px 12px;font-weight:700}</style>
 <script>
 // 解題教學跟著玩家的魔方：讀取目前的解題步驟，依階段產生教學
-(()=>{let obs,tile='';
+(()=>{let obs,tile='',playing;
+const halt=()=>{if(!playing)return;clearTimeout(playing.t);playing.b.textContent=playing.label;playing=null};
+// 玩家自己按其他按鈕時，停止自動播放
+addEventListener('click',e=>{const t=e.target.closest?.('button');if(e.isTrusted&&playing&&t&&t!==playing.b)halt()},true);
 addEventListener('click',e=>{const t=e.target.closest?.('#tiles .tile');if(t)tile=t.querySelector('b').textContent},true);
 const LISTS='#list,#glist,#xlist,#sl,#tl,#ql',el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e};
 function groups(box){const out=[];let cur,title;const take=(name,btns)=>{if(btns.length)out.push({name,btns:[...btns]})};
@@ -5023,7 +5032,14 @@ const cube=/^([二三四五六七]階 |奇藝圓柱|三階圓柱|圓柱)/.test(t
 if(cube)c.dataset.rest=gs.slice(i).flatMap(x=>x.btns.map(b=>b.textContent)).join(' ');
 sec.append(el('b',`第 ${i+1} 階段：${g.name}（${moves.length} 步）`),c);
 const used=algs.filter(x=>x.a&&text.includes(' '+x.a+' '));if(used.length)sec.append(el('p','用到的公式：'+[...new Set(used.map(x=>`${x.a}（${x.t}）`))].join('、')));
-const b=el('button','在我的魔方上看這一段');b.type='button';b.onclick=()=>{g.btns[0].click();app.querySelector('canvas,.scene,.stage')?.scrollIntoView({behavior:'smooth',block:'center'})};sec.append(b);mine.append(sec)})};
+const label='在我的魔方上播放這一段',b=el('button',label);b.type='button';b.onclick=()=>{const mineRun=playing?.b===b;halt();if(mineRun)return;
+const find=t=>[...app.querySelectorAll('button')].find(x=>!mine.contains(x)&&x.textContent.trim()===t);
+// 先讓左側魔方回到這一階段開始的狀態
+if(/^(sl|tl|ql)$/.test(box.id)){i?gs[i-1].btns.at(-1).click():find('從頭')?.click()}else g.btns[0].click();
+const me=playing={b,label,left:moves.length};b.textContent='停止播放';
+app.querySelector('canvas')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+const tick=()=>{if(playing!==me)return;const next=find('下一步');if(!me.left||!next||!b.isConnected)return halt();me.left--;next.click();me.t=setTimeout(tick,ANIM()+REST()+80)};me.t=setTimeout(tick,ANIM()+150)};
+sec.append(b);mine.append(sec)})};
 obs?.disconnect();let wait;obs=new MutationObserver(m=>{if(m.every(r=>how.contains(r.target)))return;clearTimeout(wait);wait=setTimeout(draw,80)});
 obs.observe(app,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});draw()}
 new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(n=>{if(n.classList?.contains('howto'))attach(n)}))).observe(document.body,{subtree:true,childList:true})})();
