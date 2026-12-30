@@ -1,4 +1,7 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>魔術方塊解題器 20261224a</title>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<!-- 版本規則：製作日期 YYYYMMDD ＋ 英文序號，當天第一版是 a，之後 b、c…（z 之後接 aa）。
+     每次發布只需改下面這一行，畫面上的版本號會自動跟著換。 -->
+<meta name="app-version" content="20261230a"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>魔術方塊解題器 20261230a</title>
 <style>
 :root{color-scheme:light dark;--bg:#eceff3;--panel:#fff;--stage:#dde3ea;--fg:#17202b;--mute:#5c6876;--line:#d3d9e0;--accent:#5b4bdb;--accent-ink:#fff;
 --ok:#127a43;--okbg:#def5e8;--warn:#9a2a1f;--warnbg:#fde5e2;--todo:#4a5563;--todobg:#e6eaef;--r:14px}
@@ -107,12 +110,30 @@ header{padding-right:46px!important}
 #cfg{border:1px solid var(--line);border-radius:14px;padding:18px 20px;width:min(92vw,360px);background:var(--panel);color:var(--fg)}#cfg::backdrop{background:#0007}#cfg h3{margin:0 0 10px}
 #cfg fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:8px 12px}#cfg label{display:flex;align-items:center;gap:10px;padding:4px 0}#cfg input[type=range]{flex:1}
 #cfg small{display:block;color:var(--mute)}#cfg button{width:100%;padding:10px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-ink);font-weight:700}</style>
-<div id="splash"><div class="logo"></div><h2>魔術方塊解題器</h2><p>設計製作：郭柏宏</p><p>版本號：20261224a</p><button type="button">點一下開始</button></div>
+<script>
+// 開啟新版本自動取代舊版本
+(()=>{const VER=document.querySelector('meta[name="app-version"]').content,KEY='cubeLatestVer';
+document.title='魔術方塊解題器 '+VER;
+addEventListener('DOMContentLoaded',()=>document.querySelectorAll('.ver').forEach(e=>e.textContent=VER));
+// 比較順序：日期 → 英文序號長度 → 英文序號
+const rank=v=>{const m=/^(\d{8})([a-z]+)$/.exec(v||'');return m?m[1]+String(m[2].length).padStart(2,'0')+m[2]:''},newer=(a,b)=>rank(a)>rank(b),web=/^https?:$/.test(location.protocol);
+function notice(v){if(document.getElementById('oldver'))return;const d=document.createElement('div');d.id='oldver';d.setAttribute('role','alert');
+d.style.cssText='position:fixed;left:0;right:0;top:0;z-index:200;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:#ffd600;color:#111;font-weight:700;text-align:center';
+d.textContent=`這是舊版 ${VER}，已有新版 ${v}。請關閉本頁，改開新版。`;document.body.append(d)}
+async function update(){if(!web)return false;try{const url=new URL(location.href),html=await(await fetch(url,{cache:'no-store'})).text(),v=(/<meta name="app-version" content="(\d{8}[a-z]+)">/.exec(html)||[])[1];
+// 同一版本只重新載入一次，避免快取造成無限重整
+if(!newer(v,VER)||url.searchParams.get('v')===v)return false;url.searchParams.set('v',v);location.replace(url);return true}catch(e){return false}}
+async function check(){if(await update())return;try{const last=localStorage.getItem(KEY);if(newer(last,VER))notice(last);else localStorage.setItem(KEY,VER)}catch(e){}}
+addEventListener('storage',e=>{if(e.key===KEY&&newer(e.newValue,VER))update().then(done=>{if(!done)notice(e.newValue)})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+addEventListener('DOMContentLoaded',check)})();
+</script>
+<div id="splash"><div class="logo"></div><h2>魔術方塊解題器</h2><p>設計製作：郭柏宏</p><p>版本號：<span class="ver">20261230a</span></p><button type="button">點一下開始</button></div>
 <button id="cfgbtn" type="button" aria-label="設定" title="設定">⚙</button>
 <dialog id="cfg"><h3>設定</h3>
 <fieldset><legend>背景音樂</legend><label><input type="checkbox" id="bgmOn"> 開啟</label><label>音量 <input type="range" id="bgmVol" min="0" max="100"></label><small id="bgmMsg"></small></fieldset>
 <fieldset><legend>轉動音效</legend><label><input type="checkbox" id="sfxOn"> 開啟</label><label>音量 <input type="range" id="sfxVol" min="0" max="100"></label></fieldset>
-<p><small>設計製作：郭柏宏　版本號：20261224a</small></p><button type="button" id="cfgok">完成</button></dialog>
+<p><small>設計製作：郭柏宏　版本號：<span class="ver">20261230a</span></small></p><button type="button" id="cfgok">完成</button></dialog>
 <audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
 <script>
 (()=>{const $=id=>document.getElementById(id),conf={bgmOn:true,bgmVol:40,sfxOn:true,sfxVol:60};
@@ -3812,7 +3833,7 @@ function focus(n,list){const ms=list.map(parse),mk=()=>solved(n).map(t=>{const i
 for(let i=ms.length;i--;)turnU(st,n,{...ms[i],q:-ms[i].q});
 list.forEach((x,i)=>{if(x[0]==='x')turnU(end,n,{...ms[i],q:-ms[i].q})});
 const moved=st.map((t,i)=>''+t.p!==''+end[i].p||''+t.n!==''+end[i].n),any=moved.some(v=>v);
-st.forEach((t,i)=>{t.mark=!any&&''+t.u!==''+end[i].u&&t.p.every(v=>Math.abs(v)<n-1||Math.abs(v)===n-1)&&t.p.filter(v=>Math.abs(v)<=1).length===2;t.off=!moved[i]&&!t.mark});return st}
+st.forEach((t,i)=>{t.mark=!any&&''+t.u!==''+end[i].u&&t.p.every(v=>Math.abs(v)<n-1||Math.abs(v)===n-1)&&t.p.filter(v=>Math.abs(v)<=1).length===2;const center=t.p.filter(v=>v).length===1,top=t.f===0&&t.n[1]===1;t.off=!moved[i]&&!t.mark&&!center&&!top});return st}
 const NORM=[[0,1,0],[0,-1,0],[0,0,1],[0,0,-1],[1,0,0],[-1,0,0]];
 function solved(n){const o=[];NORM.forEach((m,f)=>{const i=m.findIndex(v=>v);for(let a=0;a<n;a++)for(let b=0;b<n;b++){const q=[0,0,0];q[i]=m[i]*(n-1);q[(i+1)%3]=2*a-n+1;q[(i+2)%3]=2*b-n+1;o.push({p:q,n:[...m],f})}});return o}
 function parse(t){const[,two,L,w,dbl,inv]=t.match(/^([234])?([RULDFBx])(w)?(2)?(')?$/);const i={R:0,L:0,x:0,U:1,D:1,F:2,B:2}[L],sg='LDB'.includes(L)?-1:1;
@@ -4294,6 +4315,10 @@ const box=(o,col,a=0)=>NS.map((n,f)=>{const m=ry(n,a);return[m,1+dot(m,o),col[f]
 const tetra=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map((v,i)=>[unit(v),1.5/Math.sqrt(3),C[[4,3,2,1][i]]]);
 const TD=v=>ry([dot(v,unit([1,-1,0])),dot(v,unit([-1,-1,-1])),dot(v,unit([1,1,-2]))],.9);
 const cyl=[...[...Array(32)].map((_,k)=>{const a=(k+.5)*Math.PI/16;return[[Math.sin(a),0,Math.cos(a)],1,C[[2,4,3,5][((k+4)%32)/8|0]],true]}),[[0,1,0],1,C[0]],[[0,-1,0],1,C[1]]];
+// 圓角方柱：中間一欄是平面，四個角塊各是一整片 1/4 圓弧（半徑 2/3），整片弧面同色
+const rcyl=[...[0,1,2,3].flatMap(q=>[0,1,2,3,4,5,6,7,8].map(k=>{const d=k?(k-.5)*11.25:0,a=(q*90+d)*Math.PI/180,x=Math.sin(a),z=Math.cos(a);return[[x,0,z],k?(Math.abs(x)+Math.abs(z))/3+2/3*Math.cos(Math.PI/32):1,C[[2,4,3,5][(q+(k>0))%4]],k>0]})),[[0,1,0],1,C[0]],[[0,-1,0],1,C[1]]];
+// 奇藝圓柱：側面依層上色（下綠、中藍、上橘），頂黃底白
+const ring=[...[...Array(32)].map((_,k)=>{const a=(k+.5)*Math.PI/16;return[[Math.sin(a),0,Math.cos(a)],1,'#888888',true]}),[[0,1,0],1,C[1]],[[0,-1,0],1,C[0]]];
 const Q=Math.PI/4,W=Math.atan(.5),tilt=a=>({a});
 const AX=v=>{const t=(v[0]+v[1]+v[2])/3,x=[v[2]-v[1],v[0]-v[2],v[1]-v[0]];return v.map((w,i)=>w/2+x[i]/2+t/2)};
 const axisBox=()=>NS.map((n,f)=>{const t=(n[0]+n[1]+n[2])/3,x=[n[2]-n[1],n[0]-n[2],n[1]-n[0]];return[n.map((w,i)=>w/2-x[i]/2+t/2),1,C[f]]});
@@ -4304,6 +4329,8 @@ pyra2:['二階粽子',2,2,tetra,{D:TD},'四面體外形的二階。'],
 mirror3:['三階鏡面',3,3,box([.16,-.1,.06],SIL),{},'靠厚薄分辨位置，解法同三階。'],
 uneven:['不等邊魔方',3,3,box([.16,-.1,.06],C),{},'三階結構，但各層厚度不同。'],
 cyl:['圓柱魔方',3,3,cyl,{},'圓柱外形的三階。'],
+rcyl3:['三階圓柱魔方',3,3,rcyl,{},'四邊圓角的三階。'],
+qiyi:['奇藝圓柱魔方',3,3,ring,{bands:[C[2],C[3],C[5]]},'側面一層一色的圓柱三階。'],
 twist3:['扭曲三階',3,3,box([0,0,0],C),{twist:1},'上下面相差 90°、腰部收窄。'],
 pyra3:['三階粽子',4,3,tetra,{D:TD},'四面體外形的三階，中心有方向。'],
 fisher3:['移棱魔方',4,3,box([0,0,0],C,Q),{a:Q},'機構斜轉 45°，中心有方向。'],
@@ -4329,7 +4356,7 @@ return pieces}
 function make(id){const[name,stars,n,shape,o,tip]=DEF[id],K={2:[0],3:n===3&&o.D?[-.4,.4]:[-1/3,1/3],4:o.D?[-.4,0,.4]:[-.5,0,.5]}[n],D=o.D||(v=>ry(v,-(o.a||0))),
 T=v=>v,pieces=o.twist?twisted():[];
 if(!o.twist)for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let k=0;k<n;k++){const H=[...shape];[i,j,k].forEach((c,ax)=>{const e=[0,0,0];e[ax]=1;if(c)H.push([mul(e,-1),-K[c-1],null]);if(c<n-1)H.push([e,K[c],null])});
-const faces=poly(H);if(faces.length)pieces.push({p:[i,j,k].map(c=>2*c-n+1),M:[[1,0,0],[0,1,0],[0,0,1]],faces})}
+const faces=poly(H);if(o.bands)for(const f of faces)if(f.col==='#888888')f.col=o.bands[j];if(faces.length)pieces.push({p:[i,j,k].map(c=>2*c-n+1),M:[[1,0,0],[0,1,0],[0,0,1]],faces})}
 const R=1.04*Math.max(...pieces.flatMap(q=>q.faces.flatMap(f=>f.pts.map(v=>Math.hypot(...T(v))))));
 return{id,name,stars,n,tip,pieces,D,T,R}}
 function turn1(q,n,m){if(!m.hit(q.p,n))return q;const j=(m.i+1)%3,k=(m.i+2)%3,c=Math.round(Math.cos(m.q*Math.PI/2)),s=Math.round(Math.sin(m.q*Math.PI/2)),r=v=>{const w=v.slice();w[j]=v[j]*c-v[k]*s;w[k]=v[j]*s+v[k]*c;return w};return{...q,p:r(q.p),M:q.M.map(r)}}
@@ -4412,7 +4439,12 @@ let edit=null,sel=-1,keep;
 const mvM=(M,v)=>[0,1,2].map(i=>M[0][i]*v[0]+M[1][i]*v[1]+M[2][i]*v[2]),kind=p=>p.map(Math.abs).sort()+'';
 const placements=(i,p)=>ROT24.filter(M=>mvM(M,P.pieces[i].p)+''===p+'');
 const showSel=()=>{cur=edit.map((q,i)=>i===sel?{...q,sel:1}:q)};
-function check(){const ps=edit,face=MOD.facelets3(ps,P.n),c=Cube.fromString(face),sum=a=>a.reduce((x,y)=>x+y,0),par=a=>{let v=0;a.forEach((x,i)=>a.slice(i+1).forEach(y=>v+=x>y));return v%2};
+function hideParity(){if(P.id!=='qiyi')return;const mid=P.pieces.map((q,i)=>i).filter(i=>P.pieces[i].p[1]===0&&P.pieces[i].p.filter(v=>v).length===2),
+look=(i,M)=>P.pieces[i].faces.filter(f=>f.col).map(f=>f.col+f.pts.map(v=>mvM(M,v).map(x=>x.toFixed(3))).sort().join(';')).sort()+'',
+state=()=>Cube.fromString(MOD.facelets3(edit,3)),odd=a=>{let v=0;a.forEach((x,i)=>a.slice(i+1).forEach(y=>v+=x>y));return v%2};
+let c=state();if(odd(c.cp)!==odd(c.ep)){const[i,j]=mid,a=edit[i],b=edit[j],to=(k,t,m)=>placements(k,t.p).find(M=>look(k,M)===look(m,t.M)),Ma=to(i,b,j),Mb=to(j,a,i);if(Ma&&Mb){edit[i]={...a,p:b.p,M:Ma};edit[j]={...b,p:a.p,M:Mb}}}
+c=state();if(c.eo.reduce((x,y)=>x+y,0)%2){const i=mid[0],q=edit[i],M=placements(i,q.p).find(M=>M+''!==q.M+'');if(M)edit[i]={...q,M}}showSel()}
+function check(){hideParity();const ps=edit,face=MOD.facelets3(ps,P.n),c=Cube.fromString(face),sum=a=>a.reduce((x,y)=>x+y,0),par=a=>{let v=0;a.forEach((x,i)=>a.slice(i+1).forEach(y=>v+=x>y));return v%2};
 if(sum(c.co)%3)return'有角塊被單獨扭轉了，實際的魔方轉不出這個狀態。請再扭轉某個角塊修正。';
 if(P.n===3){if(sum(c.eo)%2)return'有一個稜塊被單獨翻面了，實際的魔方轉不出這個狀態。';if(par(c.cp)!==par(c.ep))return'只有兩個塊互換位置（例如兩個角或兩個稜），實際的魔方轉不出這個狀態。';
 try{MOD.fixCentres(P,ps)}catch(x){return'中心塊的方向組合不可能出現，請調整某個中心塊的方向。'}}return''}
@@ -4824,7 +4856,7 @@ box.addEventListener('click',e=>{if(timer&&e.isTrusted&&!e.target.closest('.spd'
 <script>
 (function(){
 // name: [stars, kind, shape]
-const META={'新齒輪':[2,3,0],'SQ1':[5,4,0],'四階金字塔':[5,4,1],'233 魔方':[3,3,0],'七彩星魔方':[4,5,5],'變幻金剛':[4,5,0],'四階變幻金剛':[5,5,0],'一階 1×1×1':[1,0,0],'六階 6×6×6':[4,0,0],'七階 7×7×7':[4,0,0],'2×2×3 魔方':[2,3,1],'二階五魔方':[2,4,2],'魔錶':[2,1,4],'手指陀螺':[1,5,1],'1×2×3 魔方':[1,3,1],'二階鏡面':[2,5,0],'二階粽子':[2,5,2],'三階鏡面':[3,5,0],'不等邊魔方':[3,5,0],'圓柱魔方':[3,5,5],'扭曲三階':[3,5,0],'三階粽子':[4,5,2],'移棱魔方':[4,5,0],'四階移棱':[5,5,0],'四階風火輪':[5,5,0],'四階粽子':[5,5,2],'二階 2×2×2':[2,0,0],'三階 3×3×3':[3,0,0],'四階 4×4×4':[4,0,0],'五階 5×5×5':[4,0,0],
+const META={'新齒輪':[2,3,0],'SQ1':[5,4,0],'四階金字塔':[5,4,1],'233 魔方':[3,3,0],'七彩星魔方':[4,5,5],'變幻金剛':[4,5,0],'四階變幻金剛':[5,5,0],'一階 1×1×1':[1,0,0],'六階 6×6×6':[4,0,0],'七階 7×7×7':[4,0,0],'2×2×3 魔方':[2,3,1],'二階五魔方':[2,4,2],'魔錶':[2,1,4],'手指陀螺':[1,5,1],'1×2×3 魔方':[1,3,1],'二階鏡面':[2,5,0],'二階粽子':[2,5,2],'三階鏡面':[3,5,0],'不等邊魔方':[3,5,0],'圓柱魔方':[3,5,5],'奇藝圓柱魔方':[3,5,5],'三階圓柱魔方':[3,5,5],'扭曲三階':[3,5,0],'三階粽子':[4,5,2],'移棱魔方':[4,5,0],'四階移棱':[5,5,0],'四階風火輪':[5,5,0],'四階粽子':[5,5,2],'二階 2×2×2':[2,0,0],'三階 3×3×3':[3,0,0],'四階 4×4×4':[4,0,0],'五階 5×5×5':[4,0,0],
 '金字塔 Pyraminx':[1,1,2],'斜轉 Skewb':[2,1,0],'五魔方 Megaminx':[3,1,2],'1×2×2 魔方':[1,3,1],'1×3×3 軟方塊':[1,3,1],
 '楓葉魔方':[1,2,0],'常春藤球':[1,2,3],'恐龍魔方':[1,2,0],'金字塔 Duo':[1,2,2]};
 const BY={star:['難度星級',1,['','★☆☆☆☆ 極易','★★☆☆☆ 簡單','★★★☆☆ 中等','★★★★☆ 困難','★★★★★ 極難']],
@@ -4885,6 +4917,13 @@ mod('二階粽子',two,'四面體的角和面塊就是二階的八個角塊，�
 mod('三階鏡面',three,'看厚薄：中心決定每面的高度，稜和角要和中心齊平。');
 mod('不等邊魔方',three,'解法同三階。塊的大小不同，可以用大小輔助判斷位置。');
 mod('圓柱魔方',three,'側面稜塊外形像角塊，容易認錯。若最後只剩一個稜翻面，代表某個中層稜裝反，用第 3 步換出再放回。');
+mod('三階圓柱魔方',three,'四個圓角各是一整片單色弧面。中層的圓角塊只有一個顏色，翻面看不出來；若頂層出現三階不會有的情況（例如只有一個稜翻面），把一個中層圓角塊換出、翻面後放回。');
+HOW['奇藝圓柱魔方']=[NOTE,['外形要點','拿法：黃面朝上、白面朝下，側面由上到下是橘、藍、綠。同一層的角塊彼此一樣、稜塊也一樣，放進哪一格都可以。'],
+['1. 白色十字','先把四個白色稜塊轉到底面，白色朝下。'],['2. 底層角','白色角塊放在右前上方，重複到白色朝下。',"R U R' U'"],
+['3. 中層圓角塊','把藍色弧面塊放進中層四個角落。頂層的藍色塊轉到前面，用任一式插入。',"U R U' R' U' F' U F","U' L' U L U F U' F'"],
+['4. 頂面十字','依點、L、一字的順序重複；L 放左後，一字放橫向。',"F R U R' U' F'"],['5. 頂面全黃','重複小魚公式，每次用 U 調整方向。頂面全黃後不用再換位。',"R U R' U R U2 R'"],
+['特殊情況：只剩一個稜翻面','有一個中層圓角塊裝反了（外觀看不出來）。用第 3 步的公式把它換出來，翻個方向放回，再重做第 4、5 步。'],
+['中心轉正','側面中心若弧面方向不對，把它轉到朝上再處理：第一式轉 180°；第二式讓頂面和另一個中心各轉 90°。',"(R U R' U)×5","2R 2U 2R' U 2R 2U' 2R' U'"]];
 mod('扭曲三階',three,'以顏色判斷位置。打亂後形狀凹凸，先找中心確定每面顏色。');
 mod('三階粽子',three,...CEN);mod('變幻金剛',three,'打亂後形狀凹凸，中心有方向。先找中心確定每面顏色。',...[]);mod('移棱魔方',three,...CEN);
 for(const n of['四階移棱','四階風火輪','四階粽子'])mod(n,four,'塊形狀各不相同。先用中心顏色定出每一面，再照四階降階法；四階的中心同色塊形狀不同時，以外形能否拼平為準。');
@@ -4909,7 +4948,7 @@ sync();
 <script>
 (function(){
 document.querySelectorAll('details.panel').forEach(d=>{if(d.querySelector('summary').textContent.includes('步驟總覽'))d.open=false});
-const COL=['#ffffff','#ffd500','#009e60','#0051ba','#c41e3a','#ff5800'],CUBE=/^(二階 2|二階鏡面|二階粽子|三階|四階[移風粽變 ]|六階|七階|不等邊|圓柱|扭曲|移棱|變幻金剛)/;
+const COL=['#ffffff','#ffd500','#009e60','#0051ba','#c41e3a','#ff5800'],CUBE=/^(二階 2|二階鏡面|二階粽子|三階|四階[移風粽變 ]|六階|七階|不等邊|圓柱|奇藝|扭曲|移棱|變幻金剛)/;
 let name='';document.getElementById('tiles').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)name=t.querySelector('b').textContent},true);
 function moves(text){const t=text.replace(/’/g,"'").replace(/\(([^()]*)\)\s*×\s*(\d+)/g,(_,a,k)=>Array(+k).fill(a).join(' ')).replace(/[()]/g,'').trim().split(/\s+/);
 return t.length>2&&t.every(x=>/^[234]?[RULDFBx]w?2?'?$/.test(x))?t:null}
@@ -4921,15 +4960,26 @@ if(t.mark){const c=t.p.map((w,d)=>w+t.n[d]*1.03+t.u[d]*.55);solid(tris,[[-1,-1],
 zdraw(cv,n*1.75,tris)}
 function add(code){code.dataset.d=1;const list=moves(code.textContent);if(!list||!CUBE.test(name))return;
 const n={'二':2,'四':4,'六':6,'七':7}[name[0]]||3,ms=list.map(parse),before=()=>focus(n,list);
-const C=code.closest('.howto')?[1,0,2,3,5,4].map(i=>COL[i]):COL;const box=document.createElement('div');box.className='demo';box.innerHTML='<canvas width="360" height="360"></canvas><small>彩色＝公式會移動的色塊（標準配色示意）</small><div class="dctl"><button type="button">從頭</button><button type="button">▶ 播放</button></div>';box.append(spdRow());
+const C=code.closest('.howto')?[1,0,2,3,5,4].map(i=>COL[i]):COL;const box=document.createElement('div');box.className='demo';box.innerHTML='<canvas width="360" height="360"></canvas><small>彩色＝中心塊、頂面色塊與公式會移動的色塊</small><div class="dctl"><button type="button">從頭</button><button type="button">▶ 播放</button></div>';box.append(spdRow());
 (code.closest('p')||code).after(box);const[cv,note,ctl]=box.children,[first,play]=ctl.children;let run=0,st,k=0,on=false;
 const label=()=>{note.textContent=k<ms.length?`第 ${k+1} / ${ms.length} 步：${list[k]}`:'完成';play.textContent=on?'暫停':'▶ 播放'};
-const reset=()=>{run++;on=false;k=0;st=before();draw(cv,n,st,null,0,C);label()};
+// 圓柱類：示意圖改用圓柱外形繪製與轉動
+const shape={'奇藝圓柱魔方':'qiyi','三階圓柱魔方':'rcyl3','圓柱魔方':'cyl'}[name],P=shape&&MOD.make(shape);let ps;
+const cylStart=()=>{const flip=v=>code.closest('.howto')&&shape!=='qiyi'?[-v[0],-v[1],v[2]]:v;
+let q=P.pieces.map(c=>({...c,p:flip(c.p),M:c.M.map(flip)}));
+for(let i=list.length;i--;){const x=list[i];q=MOD.apply(q,n,x.endsWith("'")?x.slice(0,-1):x.endsWith('2')?x:x+"'")}
+return q.map(c=>{const world=v=>[0,1,2].map(d=>c.M[0][d]*v[0]+c.M[1][d]*v[1]+c.M[2][d]*v[2]),sum={};
+for(const f of c.faces)if(f.col){const t=sum[f.col]??=[0,0,0];const[a,b,d]=f.pts,u=b.map((w,i)=>w-a[i]),w=d.map((w,i)=>w-a[i]);let m=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];
+const l=Math.hypot(...m)||1,out=m.reduce((t,v,i)=>t+v*a[i],0)<0?-1:1;m.forEach((v,i)=>t[i]+=out*v/l)}
+const lit=col=>{const t=world(sum[col]),l=Math.hypot(...t);return st.some(z=>''+z.p===''+c.p&&!z.off&&z.n.reduce((a,v,i)=>a+v*t[i]/l,0)>.5)};
+const on={};for(const col in sum)on[col]=lit(col);return{...c,faces:c.faces.map(f=>f.col&&!on[f.col]?{...f,col:'#9aa0a6'}:f)}})};
+const paint=(m,u)=>P?MOD.draw(cv,P,ps,-34.4,28.6,m&&{m,ang:m.q*Math.PI/2*u}):draw(cv,n,st,m,u,C);
+const reset=()=>{run++;on=false;k=0;st=before();if(P)ps=cylStart();paint(null,0);label()};
 const step=id=>{if(id!==run)return;if(!on||k>=ms.length||!cv.offsetParent){on=false;label();return}label();SFX();const m=ms[k],dur=ANIM(),rest=REST();let t0;
-const f=now=>{if(id!==run)return;t0??=now;const u=Math.max(0,Math.min(1,(now-t0)/dur));draw(cv,n,st,m,u,C);if(u<1)return requestAnimationFrame(f);
-turnU(st,n,m);k++;draw(cv,n,st,null,0,C);if(k>=ms.length){on=false;label()}else setTimeout(()=>step(id),rest)};requestAnimationFrame(f)};
+const f=now=>{if(id!==run)return;t0??=now;const u=Math.max(0,Math.min(1,(now-t0)/dur));paint(m,u);if(u<1)return requestAnimationFrame(f);
+turnU(st,n,m);if(P)ps=MOD.apply(ps,n,list[k]);k++;paint(null,0);if(k>=ms.length){on=false;label()}else setTimeout(()=>step(id),rest)};requestAnimationFrame(f)};
 first.onclick=reset;
-play.onclick=()=>{if(on){on=false;run++;draw(cv,n,st,null,0,C);label();return}if(k>=ms.length)reset();on=true;step(++run)};reset()}
+play.onclick=()=>{if(on){on=false;run++;paint(null,0);label();return}if(k>=ms.length)reset();on=true;step(++run)};reset()}
 new MutationObserver(()=>document.querySelectorAll('.tut code:not([data-d])').forEach(add)).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
